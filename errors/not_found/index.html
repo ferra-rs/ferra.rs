@@ -71,6 +71,11 @@
       same text for every refused caller, whatever the query string or the
       body.
     </p>
+    <p class="errpage-body__desc">
+      Since v0.19.0 a path no route serves answers the same type with the fixed
+      <code>detail</code> <code>the requested path does not exist</code>, which
+      names no path.
+    </p>
     <p class="errpage-body__label">Example RFC 7807 body</p>
     <pre class="doc-codeblock">{
   <span class="tok-key">"type"</span><span class="tok-pun">:</span>   <span class="tok-uri">"https://ferra.rs/errors/not_found"</span><span class="tok-pun">,</span>

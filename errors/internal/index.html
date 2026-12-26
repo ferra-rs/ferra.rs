@@ -57,6 +57,12 @@
       no internal path fragment, crate name, or underlying-library
       substring is ever leaked (security-by-construction).
     </p>
+    <p class="errpage-body__desc">
+      Since v0.19.0 a write served without the peer address of the client answers it too,
+      because the rate limiter keys on that address: serve the router with
+      <code>into_make_service_with_connect_info::&lt;SocketAddr&gt;()</code>.
+      The log names the cause, the response does not.
+    </p>
     <p class="errpage-body__label">Example RFC 7807 body</p>
     <pre class="doc-codeblock">{
   <span class="tok-key">"type"</span><span class="tok-pun">:</span>   <span class="tok-uri">"https://ferra.rs/errors/internal"</span><span class="tok-pun">,</span>
