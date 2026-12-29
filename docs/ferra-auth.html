@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4cea56de.js";
+            window.path_to_searchindex_js = "searchindex-c880d73c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-82a9e0b8.js"></script>
@@ -192,7 +192,7 @@ is no separate auth dependency to add.</p>
 majors of Sea-ORM does not compile: <code>FRG-400</code>):</p>
 <!-- dependencies -->
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 tokio   = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum    = "0.8"
@@ -1299,7 +1299,8 @@ the reason reaches the log, never a response body.</p>
 unchanged, and an authority that answers <code>true</code> does not override their 401, 403 or 404.</p>
 <p>The context is filled from the credential the request carries when the <code>Foundry</code> has <code>.with_auth()</code>, also on an
 <code>auth = "none"</code> model: a valid token gives the authority its claims, an invalid one is a <code>401</code> before <code>can</code> or
-<code>filter</code> run. Without <code>.with_auth()</code> the context is anonymous (no subject, no claims) whatever the caller sent.</p>
+<code>filter</code> run. Without <code>.with_auth()</code> the context is anonymous (no subject, no claims) whatever the caller sent,
+and whatever a <code>FerraAuthLayer</code> of your own in front of the router verified (0.18.5).</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">use ferra::FerraModel;

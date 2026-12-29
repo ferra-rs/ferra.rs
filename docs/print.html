@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4cea56de.js";
+            window.path_to_searchindex_js = "searchindex-c880d73c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-82a9e0b8.js"></script>
@@ -492,14 +492,14 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 tokio   = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum    = "0.8"
 serde   = { version = "1", features = ["derive"] }
 
 [dev-dependencies]
-ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4", features = ["test-support"] }
+ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5", features = ["test-support"] }
 </code></pre>
 <p><code>ferra</code> is the only Ferra crate you declare: <code>ferra-core</code>, <code>ferra-db</code>,
 <code>ferra-forge</code>, <code>ferra-http</code> and <code>ferra-openapi</code> are reached through it, and the
@@ -868,7 +868,7 @@ Both are off by default.</p>
 </table>
 </div>
 <pre><code class="language-toml">[dependencies]
-ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4", features = ["observability"] }
+ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5", features = ["observability"] }
 </code></pre>
 <p>The implementation crates have features of their own that you do not set:</p>
 <ul>
@@ -907,7 +907,7 @@ Rust ecosystem.</p>
 <h2 id="a-worked-example"><a class="header" href="#a-worked-example">A worked example</a></h2>
 <p>A complete Ferra application written the re-export way, with no <code>sea-orm</code> of its
 own, demonstrating both halves of the principle:</p>
-<pre class="playground"><code class="language-rust no_run">// Cargo.toml: ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+<pre class="playground"><code class="language-rust no_run">// Cargo.toml: ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 // (plus tokio, axum and serde, as in Getting started)
 
 // Direct re-export (half A): upstream `sea_orm` reached without renaming.
@@ -1035,7 +1035,7 @@ returned router land outside the framework’s Tower stack.</p>
 <a href="#getting-started-with-ferra">Getting started</a>:</p>
 <!-- dependencies -->
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 tokio   = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum    = "0.8"
@@ -1323,7 +1323,7 @@ is configured the same way.</p>
 <p><strong>Metrics counter</strong> (gated by the <code>observability</code> Cargo feature).
 When the <code>observability</code> feature is enabled:</p>
 <pre><code class="language-toml">[dependencies]
-ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4", features = ["observability"] }
+ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5", features = ["observability"] }
 </code></pre>
 <p>the framework also advances a <code>metrics::counter!</code> named
 <code>ferra.sunset.post_sunset_hits</code> on every post-sunset request,
@@ -1875,14 +1875,20 @@ only when no credential was sent: an invalid one is still a 401, never
 an anonymous request.</li>
 <li>The credential is verified once per request: <code>Resource&lt;M&gt;</code> and
 <code>Principal&lt;Claims&gt;</code> in one handler share one API key lookup.</li>
+<li>Only the configuration given to this chain’s <code>.with_auth()</code> counts. What a
+<code>FerraAuthLayer</code> of your own, or another <code>Foundry</code>, verified is not read
+(0.18.5), even when it was built from the same settings: the credential is
+verified again.</li>
 <li>The request span’s <code>credential</code> field is recorded where Ferra verifies the credential:
 by the credential layer on a model route, and by the <code>Principal&lt;Claims&gt;</code> or
 <code>Resource&lt;M&gt;</code> extractor on a declared route. A declared route that extracts neither
 verifies nothing, so the span carries no <code>credential</code>, whatever the request sent.</li>
 </ul>
-<p>On a chain without <code>.with_auth()</code> there is no credential to read:
-<code>Principal</code> and <code>CurrentUser</code> answer 401 and their <code>Option</code> forms are
-<code>None</code>.</p>
+<p>On a chain without <code>.with_auth()</code> the extractors verify nothing themselves.
+They read what a <code>FerraAuthLayer</code> of your own in front of the route verified;
+with no such layer, <code>Principal</code> and <code>CurrentUser</code> answer 401 and their
+<code>Option</code> forms are <code>None</code>. <code>Resource&lt;M&gt;</code> never reads that layer: its caller
+is anonymous.</p>
 <p>A declared path that overlaps a model route or the docs page (same path,
 or a <code>{param}</code> segment that matches it), whatever the method, makes
 <code>.build()</code> panic at startup with a message naming both paths, for example
@@ -2647,7 +2653,7 @@ Transactions are the same: begin one on your own connection with <code>conn.begi
 <a href="#getting-started-with-ferra">Getting started</a>:</p>
 <!-- dependencies -->
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 tokio   = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum    = "0.8"
@@ -3143,7 +3149,7 @@ or Vector’s <code>tracing_limit</code>) besides the <code>acquire_timeout</cod
 <h3 id="your-own-sql"><a class="header" href="#your-own-sql">Your own SQL</a></h3>
 <p>If you need raw SQL (a hand-written migration, an analytics query that defeats Sea-ORM’s builder), use Sea-ORM directly, on the connection you already hold. It is outside the guarantee above — the query is yours:</p>
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 </code></pre>
 <p>One rule goes with that line: <strong>a Ferra project never holds two major versions of Sea-ORM, not even for its tests or an optional feature.</strong> A <code>sea-orm = "1"</code> in <code>[dev-dependencies]</code>, or behind a feature such as <code>full = ["dep:sea-orm"]</code>, next to a model written through the facade, is refused with <code>FRG-400</code> as soon as the test or the feature is on. Give it the same major as Ferra, or remove it and write <code>ferra::sea_orm::...</code>; <code>cargo tree -d -i sea-orm</code> lists the copies (<code>docs/user-guide/ferra-forge-diagnostics.md</code> section FRG-400).</p>
@@ -3305,7 +3311,7 @@ not public in 0.9: a route of your own answers with a struct of its own
 <p>The examples on this page assume the dependencies of <a href="#getting-started-with-ferra">Getting started</a>:</p>
 <!-- dependencies -->
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 tokio   = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum    = "0.8"
@@ -3782,9 +3788,9 @@ let app: Router = foundry
 </div>
 <p>All of them answer with a <code>FerraError</code>, so the refusals are those of the generated routes.</p>
 <h3 id="who-the-caller-is-and-the-order-of-refusals"><a class="header" href="#who-the-caller-is-and-the-order-of-refusals">Who the caller is, and the order of refusals</a></h3>
-<p>The caller is bound when <code>Resource&lt;M&gt;</code> is extracted: the identity the JWT layer verified, if the request went through it; else the bearer token of the <code>Authorization</code> header, verified with the chain’s own JWT configuration; else nobody.</p>
+<p>The caller is bound when <code>Resource&lt;M&gt;</code> is extracted: the identity that the configuration given to <code>.with_auth()</code> on the model’s own <code>Foundry</code> already verified in this request, if there is one; else the credential the request carries (bearer token, cookie or API key), verified with that same configuration; else nobody. What a <code>FerraAuthLayer</code> of your own, or another <code>Foundry</code>, verified is not read (0.18.5): behind such a layer, the credential is verified again with the <code>Foundry</code>’s configuration.</p>
 <ol>
-<li>A token that is present and invalid — an <code>Authorization</code> header that is not a well-formed <code>Bearer</code> credential included — is refused at extraction with the <code>401</code> the JWT layer gives, before any database statement.</li>
+<li>A credential that is present and refused is answered at extraction as a model route answers it, before any statement on the model’s table (an API key costs its store lookup): <code>400</code> for two credentials, <code>401</code> for an invalid one (an <code>Authorization</code> header that is not a well-formed <code>Bearer</code> credential included), <code>403</code> for a cookie write from an origin that is not listed, <code>503</code> when the identity source is out of reach.</li>
 <li>On a chain without <code>.with_auth()</code> no token is read, and the caller is anonymous: a rule that needs an identity answers <code>401</code>.</li>
 <li>Your route’s own extractors (<code>FerraPath</code>, <code>FerraJson</code>) run before you call a method, so a malformed path or body can be answered <code>400</code> before the access answers <code>401</code> or <code>403</code>. What the access then refuses — <code>401</code>, <code>403</code>, <code>404</code>, <code>422</code> — is what the generated route refuses, because it is the same code: another caller’s row under <code>IsOwner</code> is a <code>404</code>, indistinguishable from a missing row.</li>
 </ol>
@@ -7004,7 +7010,10 @@ from: otherwise it hands to any reader what the source would have refused them.<
 (<code>ctx.subject()</code>, <code>ctx.has_role(..)</code>), the typed claims, the API key identity and the request
 headers. A model with a computed field gets it filled, as a model with an authority or hooks
 does; <code>Resource&lt;M&gt;</code> hands the hook the context of the request it was extracted from, and
-<code>tx.resource</code> the context of the outer write.</p>
+<code>tx.resource</code> the context of the outer write. The caller in it is the one the <code>Foundry</code>’s own
+<code>.with_auth()</code> configuration verified. It is absent on the generated routes of a model that reads no
+credential (every rule is <code>Anyone</code>, no authority), and a <code>FerraAuthLayer</code> of your own around the
+router does not fill it (0.18.5).</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use ferra::FerraModel;
@@ -7209,7 +7218,7 @@ your own needs its own key and its own constraint.</p>
 <a href="#getting-started-with-ferra">Getting started</a>:</p>
 <!-- dependencies -->
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 tokio   = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum    = "0.8"
@@ -7703,7 +7712,7 @@ is no separate auth dependency to add.</p>
 majors of Sea-ORM does not compile: <code>FRG-400</code>):</p>
 <!-- dependencies -->
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 tokio   = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum    = "0.8"
@@ -8810,7 +8819,8 @@ the reason reaches the log, never a response body.</p>
 unchanged, and an authority that answers <code>true</code> does not override their 401, 403 or 404.</p>
 <p>The context is filled from the credential the request carries when the <code>Foundry</code> has <code>.with_auth()</code>, also on an
 <code>auth = "none"</code> model: a valid token gives the authority its claims, an invalid one is a <code>401</code> before <code>can</code> or
-<code>filter</code> run. Without <code>.with_auth()</code> the context is anonymous (no subject, no claims) whatever the caller sent.</p>
+<code>filter</code> run. Without <code>.with_auth()</code> the context is anonymous (no subject, no claims) whatever the caller sent,
+and whatever a <code>FerraAuthLayer</code> of your own in front of the router verified (0.18.5).</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">use ferra::FerraModel;
@@ -9320,7 +9330,7 @@ variants below), and the way out is the running router: you read the document at
 <a href="#getting-started-with-ferra">Getting started</a>:</p>
 <!-- dependencies -->
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 tokio   = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum    = "0.8"
@@ -10071,7 +10081,7 @@ neither replaces the other; both read the struct.</p>
 <a href="#getting-started-with-ferra">Getting started</a>:</p>
 <!-- dependencies -->
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 tokio   = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum    = "0.8"
@@ -19747,12 +19757,12 @@ copies.</p>
 </code></pre>
 <p><strong>Bad.</strong></p>
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" } # built with sea-orm 2.x
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" } # built with sea-orm 2.x
 sea-orm = "1"                                                           # another major
 </code></pre>
 <p><strong>Good.</strong></p>
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 </code></pre>
 <p><strong>Fix.</strong> Give <code>sea-orm</code> the same major version as Ferra, in <code>[dependencies]</code>,
@@ -19775,7 +19785,7 @@ there is one copy, is shown by <code>crates/ferra/tests/sea_orm_direct_style.rs<
 <a href="#getting-started-with-ferra">Getting started</a>:</p>
 <!-- dependencies -->
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 tokio   = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum    = "0.8"
@@ -20210,7 +20220,8 @@ let app: Router = api.merge(custom);
 </span><span class="boring">}
 </span><span class="boring">fn main() {}</span></code></pre>
 <p>For apps that are <em>only</em> custom handlers, with no CRUD surface to derive (and so no model to reach: your own state, if the routes need one, is yours). You retain <code>FerraJson</code> / <code>FerraPath</code> / <code>FerraError</code>; you give up the auto-generated CRUD, the HAL <code>_links</code> on the responses, and the docs surface.</p>
-<p>In both patterns, consumer-added <code>.layer(...)</code> calls on the final <code>Router</code> wrap the framework stack from the outside. Place observability and authentication layers there; place per-route policy where the policy belongs (a sub-router scoped to that route).</p>
+<p>In both patterns, consumer-added <code>.layer(...)</code> calls on the final <code>Router</code> wrap the framework stack from the outside. Place observability layers there, and a layer that refuses requests; place per-route policy where the policy belongs (a sub-router scoped to that route).</p>
+<p>A <code>FerraAuthLayer</code> placed there can refuse a request, but it authenticates nobody for a model route, a <code>Resource&lt;M&gt;</code> or a declared route of a chain with <code>.with_auth()</code> (0.18.5): they believe only the configuration given to <code>.with_auth()</code>. Give the settings to <code>.with_auth()</code>, and keep <code>FerraAuthLayer</code> for the routes you add after <code>build()</code>, as below.</p>
 <p>A route you add yourself is outside Ferra’s authorization policy: <code>Foundry</code> protects the routes it mounts, not yours. Protect a custom route yourself, for instance with the <code>CurrentUser&lt;YourClaims&gt;</code> extractor behind the JWT layer (see <a href="#authentication--authorization"><code>ferra-auth.md</code></a>).</p>
 <pre class="playground"><code class="language-rust">use std::sync::Arc;
 use axum::{Router, http::StatusCode, middleware::from_fn_with_state, routing::post};
@@ -20266,6 +20277,7 @@ let custom: Router = Router::new()
 </span><span class="boring">Ok(())
 </span><span class="boring">}
 </span><span class="boring">fn main() {}</span></code></pre>
+<p>Behind this layer <code>CurrentUser</code> is the caller the layer verified. A <code>Resource&lt;Film&gt;</code> in the same handler does not take it: it verifies the credential of the request with the configuration of its own <code>Foundry</code>, and is anonymous when that <code>Foundry</code> has no <code>.with_auth()</code>, as here. When both verify and the request carries a credential for each, the two callers can differ: decide on one of them.</p>
 <p>To unit-test such a handler, call it with <code>CurrentUser(claims)</code> — the tuple field is
 public, no token is needed. To test it behind the layer, sign a token with
 <code>ferra::testing::bearer</code> (see <a href="#authentication--authorization"><code>ferra-auth.md</code></a> § Testing
@@ -21144,7 +21156,7 @@ and label set never change from 0.18.0 (a new label is a new metric), a new valu
 an addition, and span attributes are add-only.</p>
 <hr>
 <h2 id="the-metrics"><a class="header" href="#the-metrics">The metrics</a></h2>
-<pre><code class="language-toml">ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4", features = ["observability"] }
+<pre><code class="language-toml">ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5", features = ["observability"] }
 metrics-exporter-prometheus = { version = "0.18", default-features = false }  # built on metrics 0.24, Ferra's copy
 # The recipe's test also uses `tokio`, `tower` with `util`, `sea-orm` with `mock`.
 </code></pre>
@@ -21613,7 +21625,7 @@ acceptance step. The canary feature should be disabled in production images.</p>
 </li>
 <li>
 <p>An application depends on a tag, and on the facade only:</p>
-<pre><code class="language-toml">ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+<pre><code class="language-toml">ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 </code></pre>
 </li>
 <li>
@@ -21861,7 +21873,7 @@ build.</p>
 exceptions are those of <a href="#stability-policy">the stability policy</a>, a security fix among them. Each entry below is a change
 from 0.17 that can stop a build, refuse a startup or change an answer you rely on. Read the entries, then point the
 application’s git dependency at the 0.18 tag:</p>
-<pre><code class="language-toml">ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+<pre><code class="language-toml">ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 </code></pre>
 <p>How 1.0 is distributed, crates.io or a git tag, is decided before its last release candidate; the 1.0 changelog says
 which line to write.</p>

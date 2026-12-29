@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4cea56de.js";
+            window.path_to_searchindex_js = "searchindex-c880d73c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-82a9e0b8.js"></script>
@@ -250,7 +250,7 @@ returned router land outside the framework’s Tower stack.</p>
 <a href="getting-started.html">Getting started</a>:</p>
 <!-- dependencies -->
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 tokio   = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum    = "0.8"
@@ -538,7 +538,7 @@ is configured the same way.</p>
 <p><strong>Metrics counter</strong> (gated by the <code>observability</code> Cargo feature).
 When the <code>observability</code> feature is enabled:</p>
 <pre><code class="language-toml">[dependencies]
-ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4", features = ["observability"] }
+ferra = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5", features = ["observability"] }
 </code></pre>
 <p>the framework also advances a <code>metrics::counter!</code> named
 <code>ferra.sunset.post_sunset_hits</code> on every post-sunset request,
@@ -1090,14 +1090,20 @@ only when no credential was sent: an invalid one is still a 401, never
 an anonymous request.</li>
 <li>The credential is verified once per request: <code>Resource&lt;M&gt;</code> and
 <code>Principal&lt;Claims&gt;</code> in one handler share one API key lookup.</li>
+<li>Only the configuration given to this chain’s <code>.with_auth()</code> counts. What a
+<code>FerraAuthLayer</code> of your own, or another <code>Foundry</code>, verified is not read
+(0.18.5), even when it was built from the same settings: the credential is
+verified again.</li>
 <li>The request span’s <code>credential</code> field is recorded where Ferra verifies the credential:
 by the credential layer on a model route, and by the <code>Principal&lt;Claims&gt;</code> or
 <code>Resource&lt;M&gt;</code> extractor on a declared route. A declared route that extracts neither
 verifies nothing, so the span carries no <code>credential</code>, whatever the request sent.</li>
 </ul>
-<p>On a chain without <code>.with_auth()</code> there is no credential to read:
-<code>Principal</code> and <code>CurrentUser</code> answer 401 and their <code>Option</code> forms are
-<code>None</code>.</p>
+<p>On a chain without <code>.with_auth()</code> the extractors verify nothing themselves.
+They read what a <code>FerraAuthLayer</code> of your own in front of the route verified;
+with no such layer, <code>Principal</code> and <code>CurrentUser</code> answer 401 and their
+<code>Option</code> forms are <code>None</code>. <code>Resource&lt;M&gt;</code> never reads that layer: its caller
+is anonymous.</p>
 <p>A declared path that overlaps a model route or the docs page (same path,
 or a <code>{param}</code> segment that matches it), whatever the method, makes
 <code>.build()</code> panic at startup with a message naming both paths, for example

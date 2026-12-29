@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4cea56de.js";
+            window.path_to_searchindex_js = "searchindex-c880d73c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-82a9e0b8.js"></script>
@@ -400,7 +400,10 @@ from: otherwise it hands to any reader what the source would have refused them.<
 (<code>ctx.subject()</code>, <code>ctx.has_role(..)</code>), the typed claims, the API key identity and the request
 headers. A model with a computed field gets it filled, as a model with an authority or hooks
 does; <code>Resource&lt;M&gt;</code> hands the hook the context of the request it was extracted from, and
-<code>tx.resource</code> the context of the outer write.</p>
+<code>tx.resource</code> the context of the outer write. The caller in it is the one the <code>Foundry</code>’s own
+<code>.with_auth()</code> configuration verified. It is absent on the generated routes of a model that reads no
+credential (every rule is <code>Anyone</code>, no authority), and a <code>FerraAuthLayer</code> of your own around the
+router does not fill it (0.18.5).</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use ferra::FerraModel;

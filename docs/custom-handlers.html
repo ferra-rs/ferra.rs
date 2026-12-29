@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4cea56de.js";
+            window.path_to_searchindex_js = "searchindex-c880d73c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-82a9e0b8.js"></script>
@@ -188,7 +188,7 @@
 <a href="getting-started.html">Getting started</a>:</p>
 <!-- dependencies -->
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 tokio   = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum    = "0.8"
@@ -623,7 +623,8 @@ let app: Router = api.merge(custom);
 </span><span class="boring">}
 </span><span class="boring">fn main() {}</span></code></pre>
 <p>For apps that are <em>only</em> custom handlers, with no CRUD surface to derive (and so no model to reach: your own state, if the routes need one, is yours). You retain <code>FerraJson</code> / <code>FerraPath</code> / <code>FerraError</code>; you give up the auto-generated CRUD, the HAL <code>_links</code> on the responses, and the docs surface.</p>
-<p>In both patterns, consumer-added <code>.layer(...)</code> calls on the final <code>Router</code> wrap the framework stack from the outside. Place observability and authentication layers there; place per-route policy where the policy belongs (a sub-router scoped to that route).</p>
+<p>In both patterns, consumer-added <code>.layer(...)</code> calls on the final <code>Router</code> wrap the framework stack from the outside. Place observability layers there, and a layer that refuses requests; place per-route policy where the policy belongs (a sub-router scoped to that route).</p>
+<p>A <code>FerraAuthLayer</code> placed there can refuse a request, but it authenticates nobody for a model route, a <code>Resource&lt;M&gt;</code> or a declared route of a chain with <code>.with_auth()</code> (0.18.5): they believe only the configuration given to <code>.with_auth()</code>. Give the settings to <code>.with_auth()</code>, and keep <code>FerraAuthLayer</code> for the routes you add after <code>build()</code>, as below.</p>
 <p>A route you add yourself is outside Ferra’s authorization policy: <code>Foundry</code> protects the routes it mounts, not yours. Protect a custom route yourself, for instance with the <code>CurrentUser&lt;YourClaims&gt;</code> extractor behind the JWT layer (see <a href="ferra-auth.html"><code>ferra-auth.md</code></a>).</p>
 <pre class="playground"><code class="language-rust">use std::sync::Arc;
 use axum::{Router, http::StatusCode, middleware::from_fn_with_state, routing::post};
@@ -679,6 +680,7 @@ let custom: Router = Router::new()
 </span><span class="boring">Ok(())
 </span><span class="boring">}
 </span><span class="boring">fn main() {}</span></code></pre>
+<p>Behind this layer <code>CurrentUser</code> is the caller the layer verified. A <code>Resource&lt;Film&gt;</code> in the same handler does not take it: it verifies the credential of the request with the configuration of its own <code>Foundry</code>, and is anonymous when that <code>Foundry</code> has no <code>.with_auth()</code>, as here. When both verify and the request carries a credential for each, the two callers can differ: decide on one of them.</p>
 <p>To unit-test such a handler, call it with <code>CurrentUser(claims)</code> — the tuple field is
 public, no token is needed. To test it behind the layer, sign a token with
 <code>ferra::testing::bearer</code> (see <a href="ferra-auth.html"><code>ferra-auth.md</code></a> § Testing

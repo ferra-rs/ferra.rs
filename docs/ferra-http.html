@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4cea56de.js";
+            window.path_to_searchindex_js = "searchindex-c880d73c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-82a9e0b8.js"></script>
@@ -195,7 +195,7 @@ not public in 0.9: a route of your own answers with a struct of its own
 <p>The examples on this page assume the dependencies of <a href="getting-started.html">Getting started</a>:</p>
 <!-- dependencies -->
 <pre><code class="language-toml">[dependencies]
-ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.4" }
+ferra   = { git = "https://github.com/ferra-rs/ferra", tag = "v0.18.5" }
 sea-orm = { version = "2.0", default-features = false, features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 tokio   = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum    = "0.8"
@@ -672,9 +672,9 @@ let app: Router = foundry
 </div>
 <p>All of them answer with a <code>FerraError</code>, so the refusals are those of the generated routes.</p>
 <h3 id="who-the-caller-is-and-the-order-of-refusals"><a class="header" href="#who-the-caller-is-and-the-order-of-refusals">Who the caller is, and the order of refusals</a></h3>
-<p>The caller is bound when <code>Resource&lt;M&gt;</code> is extracted: the identity the JWT layer verified, if the request went through it; else the bearer token of the <code>Authorization</code> header, verified with the chain’s own JWT configuration; else nobody.</p>
+<p>The caller is bound when <code>Resource&lt;M&gt;</code> is extracted: the identity that the configuration given to <code>.with_auth()</code> on the model’s own <code>Foundry</code> already verified in this request, if there is one; else the credential the request carries (bearer token, cookie or API key), verified with that same configuration; else nobody. What a <code>FerraAuthLayer</code> of your own, or another <code>Foundry</code>, verified is not read (0.18.5): behind such a layer, the credential is verified again with the <code>Foundry</code>’s configuration.</p>
 <ol>
-<li>A token that is present and invalid — an <code>Authorization</code> header that is not a well-formed <code>Bearer</code> credential included — is refused at extraction with the <code>401</code> the JWT layer gives, before any database statement.</li>
+<li>A credential that is present and refused is answered at extraction as a model route answers it, before any statement on the model’s table (an API key costs its store lookup): <code>400</code> for two credentials, <code>401</code> for an invalid one (an <code>Authorization</code> header that is not a well-formed <code>Bearer</code> credential included), <code>403</code> for a cookie write from an origin that is not listed, <code>503</code> when the identity source is out of reach.</li>
 <li>On a chain without <code>.with_auth()</code> no token is read, and the caller is anonymous: a rule that needs an identity answers <code>401</code>.</li>
 <li>Your route’s own extractors (<code>FerraPath</code>, <code>FerraJson</code>) run before you call a method, so a malformed path or body can be answered <code>400</code> before the access answers <code>401</code> or <code>403</code>. What the access then refuses — <code>401</code>, <code>403</code>, <code>404</code>, <code>422</code> — is what the generated route refuses, because it is the same code: another caller’s row under <code>IsOwner</code> is a <code>404</code>, indistinguishable from a missing row.</li>
 </ol>
