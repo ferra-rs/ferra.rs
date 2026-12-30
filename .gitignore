@@ -7,3 +7,8 @@
 
 # Visibility audits and plans (local working notes, never deployed).
 /visibilite/
+
+# A local browser profile (cookies, sessions) and ripgrep's settings: never committed.
+/browser-data/
+/.ignore
+/_site/
