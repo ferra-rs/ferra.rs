@@ -72,6 +72,11 @@
       <code>invalid_filter_value</code> or <code>invalid_pagination</code>.
     </p>
     <p class="errpage-body__desc" style="margin-top:-16px">
+      A sealed field (<code>#[field(codec = ..)]</code>) whose codec says the key is missing or does not open the
+      value gives one entry on that field (<code>&lt;embed&gt;.&lt;field&gt;</code> for an embedded row's) with the code
+      <code>key_refused</code>. New in v0.19.0.
+    </p>
+    <p class="errpage-body__desc" style="margin-top:-16px">
       For rule-constraint failures on a valid body (e.g.
       <code>#[field(min_length = 1)]</code>), see
       <a href="/errors/validation_failed"><code>validation_failed</code> (422)</a>.
